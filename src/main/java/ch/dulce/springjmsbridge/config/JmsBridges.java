@@ -41,38 +41,33 @@ public class JmsBridges {
         return args -> {
             BeanDefinitionRegistry registry = (BeanDefinitionRegistry) context.getBeanFactory();
             for (ArtemisBridgeConfig.Bridges artemisBridgeConfig : artemisBridgeConfigs.getBridges()) {
-                BeanDefinitionBuilder builder = BeanDefinitionBuilder
-                        .genericBeanDefinition(ArtemisToMqBridge.class)
-                        .setInitMethodName("start")
-                        .setDestroyMethodName("stop")
-                        .addConstructorArgValue(artemisFactoryFactory)
-                        .addConstructorArgValue(mqConFactoryFactory)
-                        .addConstructorArgValue(artemisBridgeConfig.getSource())
-                        .addConstructorArgValue(artemisBridgeConfig.getTarget())
-                        .addConstructorArgValue(artemisBridgeConfig.getSource() + " -> " + artemisBridgeConfig.getTarget())
-                        .setScope(BeanDefinition.SCOPE_SINGLETON);
-
-                registry.registerBeanDefinition(artemisBridgeConfig.getSource() + " -> " + artemisBridgeConfig.getTarget(), builder.getBeanDefinition());
-                var bridge = context.getBean(artemisBridgeConfig.getSource() + " -> " + artemisBridgeConfig.getTarget(), ArtemisToMqBridge.class);
+                String name = registerBridge(registry, ArtemisToMqBridge.class, artemisFactoryFactory, mqConFactoryFactory,
+                        artemisBridgeConfig.getSource(), artemisBridgeConfig.getTarget());
+                context.getBean(name, ArtemisToMqBridge.class);
             }
 
             for (MQBridgeConfig.Bridges mqBridgeConfig : mqBridgeConfigs.getBridges()) {
-                BeanDefinitionBuilder builder = BeanDefinitionBuilder
-                        .genericBeanDefinition(MqToArtemisBridge.class)
-                        .setInitMethodName("start")
-                        .setDestroyMethodName("stop")
-                        .addConstructorArgValue(mqConFactoryFactory)
-                        .addConstructorArgValue(artemisFactoryFactory)
-                        .addConstructorArgValue(mqBridgeConfig.getSource())
-                        .addConstructorArgValue(mqBridgeConfig.getTarget())
-                        .addConstructorArgValue(mqBridgeConfig.getSource() + " -> " + mqBridgeConfig.getTarget())
-                        .setScope(BeanDefinition.SCOPE_SINGLETON);
-
-                registry.registerBeanDefinition(mqBridgeConfig.getSource() + " -> " + mqBridgeConfig.getTarget(), builder.getBeanDefinition());
-                var bridge = context.getBean(mqBridgeConfig.getSource() + " -> " + mqBridgeConfig.getTarget(), MqToArtemisBridge.class);
-
+                String name = registerBridge(registry, MqToArtemisBridge.class, mqConFactoryFactory, artemisFactoryFactory,
+                        mqBridgeConfig.getSource(), mqBridgeConfig.getTarget());
+                context.getBean(name, MqToArtemisBridge.class);
             }
         };
     }
 
+    private String registerBridge(BeanDefinitionRegistry registry, Class bridgeClass, Object sourceFactory, Object targetFactory,
+                                  String sourceQueue, String targetQueue) {
+        String desc = sourceQueue + " -> " + targetQueue;
+        BeanDefinitionBuilder b = BeanDefinitionBuilder
+                .genericBeanDefinition(bridgeClass)
+                .setInitMethodName("start")
+                .setDestroyMethodName("stop")
+                .addConstructorArgValue(sourceFactory)
+                .addConstructorArgValue(targetFactory)
+                .addConstructorArgValue(sourceQueue)
+                .addConstructorArgValue(targetQueue)
+                .addConstructorArgValue(desc)
+                .setScope(BeanDefinition.SCOPE_SINGLETON);
+        registry.registerBeanDefinition(desc, b.getBeanDefinition());
+        return desc;
+    }
 }
