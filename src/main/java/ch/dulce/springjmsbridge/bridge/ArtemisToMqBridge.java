@@ -7,8 +7,8 @@ import ch.dulce.springjmsbridge.factory.MQDestinationFactory;
 import ch.dulce.springjmsbridge.factory.MQFactoryFactory;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import lombok.ToString;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.activemq.artemis.jms.bridge.QualityOfServiceMode;
 import org.apache.activemq.artemis.jms.bridge.impl.JMSBridgeImpl;
@@ -16,14 +16,14 @@ import org.apache.activemq.artemis.jms.bridge.impl.JMSBridgeImpl;
 @Slf4j
 @Getter
 @Setter
-@ToString
+@RequiredArgsConstructor
 public class ArtemisToMqBridge {
-    
-    private MQFactoryFactory targetFactory;
-    private ArtemisFactoryFactory sourceFactory;
-    private String sourceQueueName;
-    private String targetQueueName;
-    private String bridgeName;
+
+    private final ArtemisFactoryFactory sourceFactory;
+    private final MQFactoryFactory targetFactory;
+    private final String sourceQueueName;
+    private final String targetQueueName;
+    private final String bridgeName;
     private int maxRetries = -1;
     private long failureRetryInterval = 5000;
     private int maxBatchSize = 100;
@@ -35,12 +35,12 @@ public class ArtemisToMqBridge {
 
     public void start() throws Exception {
         createBridge();
-        log.info("Starting ArtemisToMqBridge {}", this);
+        log.info("Starting ArtemisToMqBridge {}", bridgeName);
         jmsBridge.start();
     }
 
     public void stop() throws Exception {
-        log.info("Stoping ArtemisToMqBridge");
+        log.info("Stoping ArtemisToMqBridge {}", bridgeName);
         jmsBridge.stop();
     }
 

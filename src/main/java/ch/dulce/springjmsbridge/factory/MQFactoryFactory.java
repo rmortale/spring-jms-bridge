@@ -3,6 +3,7 @@ package ch.dulce.springjmsbridge.factory;
 import com.ibm.mq.jms.MQConnectionFactory;
 import com.ibm.msg.client.wmq.WMQConstants;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.apache.activemq.artemis.jms.bridge.ConnectionFactoryFactory;
 import org.springframework.boot.ssl.SslBundle;
@@ -13,17 +14,18 @@ import javax.jms.ConnectionFactory;
 
 @Getter
 @Setter
+@RequiredArgsConstructor
 public class MQFactoryFactory implements ConnectionFactoryFactory {
 
-    private String username;
-    private String password;
-    private String host;
-    private int port;
-    private String channel;
-    private String queueManager;
-    private String sslCipherSuite;
-    private String sslBundleName;
-    private SslBundles sslBundles;
+    private final String username;
+    private final String password;
+    private final String host;
+    private final int port;
+    private final String channel;
+    private final String queueManager;
+    private final String sslCipherSuite;
+    private final String sslBundleName;
+    private final SslBundles sslBundles;
 
     @Override
     public ConnectionFactory createConnectionFactory() throws Exception {

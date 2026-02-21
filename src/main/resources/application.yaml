@@ -2,3 +2,39 @@ logging:
   level:
     org.apache.activemq.artemis.jms.bridge: INFO
 
+spring:
+  ssl:
+    bundle:
+      jks:
+        mqssl:
+          truststore:
+            location: "classpath:clientkey.jks"
+            password: changeit
+
+bridges:
+  mq:
+    bridges:
+      - source: DEV.QUEUE.3
+        target: target.queue.03
+
+  artemis:
+    bridges:
+      - source: source.queue.02
+        target: DEV.QUEUE.2
+      - source: source.queue.01
+        target: DEV.QUEUE.1
+
+  jmsfactories:
+    artemis:
+      broker-url: tcp://oravm05:61616
+      username: artemis
+      password: artemis
+
+    mq:
+      username: app
+      password: passw0rd
+      host: oravm05
+      port: 1414
+      queue-manager: QM1
+      channel: DEV.APP.SVRCONN
+

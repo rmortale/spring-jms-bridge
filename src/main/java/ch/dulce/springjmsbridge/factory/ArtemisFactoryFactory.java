@@ -1,25 +1,20 @@
 package ch.dulce.springjmsbridge.factory;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.RequiredArgsConstructor;
 import org.apache.activemq.artemis.jms.bridge.ConnectionFactoryFactory;
 import org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory;
 
 import javax.jms.ConnectionFactory;
 
-@Getter
-@Setter
+@RequiredArgsConstructor
 public class ArtemisFactoryFactory implements ConnectionFactoryFactory {
 
-  private String brokerUrl;
-  private String username;
-  private String password;
+    private final String brokerUrl;
+    private final String username;
+    private final String password;
 
-  @Override
-  public ConnectionFactory createConnectionFactory() throws Exception {
-    ActiveMQConnectionFactory factory =
-        new ActiveMQConnectionFactory(brokerUrl, username, password);
-    factory.setUseTopologyForLoadBalancing(false);
-    return factory;
-  }
+    @Override
+    public ConnectionFactory createConnectionFactory() {
+        return new ActiveMQConnectionFactory(brokerUrl, username, password);
+    }
 }
